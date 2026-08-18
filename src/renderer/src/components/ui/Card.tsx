@@ -6,6 +6,7 @@ type CardProps = {
   rounded?: 'small' | 'medium' | 'large'
   className?: string
   hoverable?: boolean
+  onClick?: () => void
 }
 
 export default function Card({
@@ -15,7 +16,8 @@ export default function Card({
   shadow = 'medium',
   rounded = 'medium',
   className = '',
-  hoverable = false
+  hoverable = false,
+  onClick
 }: CardProps) {
   const baseStyles = 'transition-all duration-300'
 
@@ -48,6 +50,7 @@ export default function Card({
 
   return (
     <div
+      onClick={onClick}
       className={`
         ${baseStyles}
         ${variants[variant]}
@@ -55,6 +58,7 @@ export default function Card({
         ${shadows[shadow]}
         ${roundeds[rounded]}
         ${hoverEffect}
+        ${onClick ? 'cursor-pointer' : ''}
         ${className}
       `}
     >

@@ -26,11 +26,11 @@ export default function CustomSceneItem({
     setCustomColor(id)
   }
 
-  const active = id === bulb.sceneId
+  const active = bulb ? id === bulb.sceneId : false
 
   return (
     <div
-      className={`flex items-center justify-between cursor-pointer ${active ? 'bg-primary hover:bg-primary-600' : 'bg-secondary hover:bg-secondary-600'} text-white rounded-2xl px-4 py-6 2xl:px-6 text-nowrap transition-colors`}
+      className={`flex items-center justify-between ${bulb ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'} ${active ? 'bg-primary hover:bg-primary-600' : 'bg-secondary hover:bg-secondary-600'} text-white rounded-2xl px-4 py-6 2xl:px-6 text-nowrap transition-colors`}
       onClick={handleSetCustomColor}
     >
       <div className="flex items-center">

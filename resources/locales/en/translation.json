@@ -166,6 +166,8 @@
   "tray": {
     "show": "Show",
     "quit": "Quit",
-    "toggle": "Toggle Bulb"
+    "toggle": "Toggle Bulb",
+    "notificationLight": "Claude/Codex notification light",
+    "testNotificationLight": "Test Claude light"
   }
 }

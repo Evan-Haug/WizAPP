@@ -5,6 +5,7 @@ import BulbManager from '@main/bulbManager'
 import registerIPCEvents from '@main/ipcEvents'
 import initializeLanguage from '@main/localization'
 import initializeLogger from '@main/logger'
+import NotificationLight from '@main/notificationLight'
 import createTray from '@main/tray'
 import { app, BrowserWindow, shell } from 'electron'
 import log from 'electron-log'
@@ -31,10 +32,27 @@ function createWindow() {
   })
 
   mainWindow.on('ready-to-show', () => {
+    log.info('Main window ready to show')
     // Timeout to avoid blank flash
     setTimeout(() => {
       mainWindow.show()
+      log.info('Main window shown', {
+        isVisible: mainWindow.isVisible(),
+        isMinimized: mainWindow.isMinimized()
+      })
     }, 500)
+  })
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    log.info('Renderer finished loading')
+  })
+
+  mainWindow.webContents.on('did-fail-load', (_, errorCode, errorDescription) => {
+    log.error('Renderer failed to load', { errorCode, errorDescription })
+  })
+
+  mainWindow.webContents.on('render-process-gone', (_, details) => {
+    log.error('Renderer process gone', details)
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -62,7 +80,7 @@ if (!gotTheLock) {
     const windows = BrowserWindow.getAllWindows()
     if (windows.length > 0) {
       const window = windows[0]
-      if (window.isMinimized()) {
+      if (!window.isVisible() || window.isMinimized()) {
         window.show()
       }
       window.focus()
@@ -94,11 +112,36 @@ if (!gotTheLock) {
     const bulbHelper = new BulbManager(mainWindow)
     registerIPCEvents(bulbHelper)
 
-    createTray(mainWindow, app, bulbHelper)
+    const notificationLight = new NotificationLight(bulbHelper)
+    notificationLight.start()
 
-    mainWindow.on('close', () => {
-      log.info('Closing app...')
-      bulbHelper.endConnection()
+    createTray(mainWindow, app, bulbHelper, notificationLight)
+
+    let isQuitting = false
+    let isClosing = false
+    app.on('before-quit', () => {
+      isQuitting = true
+    })
+
+    mainWindow.on('close', (event) => {
+      if (!isQuitting) {
+        event.preventDefault()
+        log.info('Hiding app to tray...')
+        mainWindow.hide()
+        return
+      }
+
+      if (isClosing) return
+      event.preventDefault()
+      isClosing = true
+
+      void (async () => {
+        log.info('Closing app...')
+        await notificationLight.stop()
+        bulbHelper.endConnection()
+        mainWindow.destroy()
+        app.quit()
+      })()
     })
 
     mainWindow.on('minimize', () => {

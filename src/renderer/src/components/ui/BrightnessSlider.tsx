@@ -1,5 +1,5 @@
 import { useBulbStore } from '@renderer/context/BulbStore'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export default function BrightnessSlider() {
@@ -8,11 +8,15 @@ export default function BrightnessSlider() {
   const setBrightness = useBulbStore((state) => state.setBrightness)
 
   const [isDragging, setIsDragging] = useState(false)
-  const [currentBrightness, setCurrentBrightness] = useState(bulb.dimming)
+  const [currentBrightness, setCurrentBrightness] = useState(bulb?.dimming ?? 100)
+
+  useEffect(() => {
+    setCurrentBrightness(bulb?.dimming ?? 100)
+  }, [bulb?.ip, bulb?.dimming])
 
   const handleMouseUp = () => {
     if (isDragging && currentBrightness) {
-      setBrightness(currentBrightness)
+      setBrightness(currentBrightness, bulb?.ip)
       setIsDragging(false)
     }
   }
@@ -38,10 +42,11 @@ export default function BrightnessSlider() {
         onMouseUp={handleMouseUp}
         onMouseDown={handleMouseDown}
         onChange={handleChangeBrightness}
-        defaultValue={currentBrightness}
+        value={currentBrightness}
         step={10}
         className="w-full"
         role="slider"
+        disabled={!bulb}
       />
     </div>
   )

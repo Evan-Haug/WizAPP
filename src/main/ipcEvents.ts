@@ -4,48 +4,48 @@ import { app, ipcMain, shell } from 'electron'
 import { autoUpdater } from 'electron-updater'
 
 const registerIPCEvents = (BulbManager: BulbManager) => {
-  ipcMain.on('toggle-bulb-state', async () => {
-    await BulbManager.toggleBulb()
+  ipcMain.on('toggle-bulb-state', async (_, ip?: string) => {
+    await BulbManager.toggleBulb(ip)
   })
 
-  ipcMain.on('set-brightness', async (_, brightness) => {
-    await BulbManager.setBrightness(brightness)
+  ipcMain.on('set-brightness', async (_, brightness, ip?: string) => {
+    await BulbManager.setBrightness(brightness, ip)
   })
 
-  ipcMain.on('set-bulb-name', async (_, name) => {
-    await BulbManager.setBulbName(name)
+  ipcMain.on('set-bulb-name', async (_, name, ip?: string) => {
+    await BulbManager.setBulbName(name, ip)
   })
 
   ipcMain.on('set-ip', async (_, ip) => {
     await BulbManager.setIp(ip)
   })
 
-  ipcMain.on('set-scene', async (_, sceneId) => {
-    await BulbManager.setScene(sceneId)
+  ipcMain.on('set-scene', async (_, sceneId, ip?: string) => {
+    await BulbManager.setScene(sceneId, ip)
   })
 
-  ipcMain.on('add-custom-color', async (_, colorName, colorHex) => {
-    await BulbManager.addCustomColor(colorName, colorHex)
+  ipcMain.on('add-custom-color', async (_, colorName, colorHex, ip?: string) => {
+    await BulbManager.addCustomColor(colorName, colorHex, ip)
   })
 
-  ipcMain.on('set-custom-color', async (_, colorId) => {
-    await BulbManager.setCustomColor(colorId)
+  ipcMain.on('set-custom-color', async (_, colorId, ip?: string) => {
+    await BulbManager.setCustomColor(colorId, ip)
   })
 
-  ipcMain.on('edit-color', async (_, colorId, colorName, colorHex) => {
-    await BulbManager.editCustomColor(colorId, colorName, colorHex)
+  ipcMain.on('edit-color', async (_, colorId, colorName, colorHex, ip?: string) => {
+    await BulbManager.editCustomColor(colorId, colorName, colorHex, ip)
   })
 
-  ipcMain.on('remove-color', async (_, colorId) => {
-    await BulbManager.removeCustomColor(colorId)
+  ipcMain.on('remove-color', async (_, colorId, ip?: string) => {
+    await BulbManager.removeCustomColor(colorId, ip)
   })
 
-  ipcMain.on('toggle-favorite-color', async (_, colorId) => {
-    await BulbManager.toggleFavoriteColor(colorId)
+  ipcMain.on('toggle-favorite-color', async (_, colorId, ip?: string) => {
+    await BulbManager.toggleFavoriteColor(colorId, ip)
   })
 
-  ipcMain.on('set-favorite-colors-order', async (_, favoriteColors) => {
-    await BulbManager.setFavoriteColorsOrder(favoriteColors)
+  ipcMain.on('set-favorite-colors-order', async (_, favoriteColors, ip?: string) => {
+    await BulbManager.setFavoriteColorsOrder(favoriteColors, ip)
   })
 
   ipcMain.on('open-app-folder', () => {
@@ -54,6 +54,10 @@ const registerIPCEvents = (BulbManager: BulbManager) => {
 
   ipcMain.handle('get-bulb', () => {
     return BulbManager.getBulbState()
+  })
+
+  ipcMain.handle('get-bulbs', () => {
+    return BulbManager.getBulbsState()
   })
 
   ipcMain.handle('check-for-updates', async () => {
@@ -72,8 +76,12 @@ const registerIPCEvents = (BulbManager: BulbManager) => {
       : false
   })
 
-  ipcMain.on('delete-bulb', () => {
-    BulbManager.deleteBulb()
+  ipcMain.on('select-bulb', (_, ip: string) => {
+    BulbManager.selectBulb(ip)
+  })
+
+  ipcMain.on('delete-bulb', (_, ip?: string) => {
+    BulbManager.deleteBulb(ip)
   })
 
   ipcMain.on('delete-profile', () => {

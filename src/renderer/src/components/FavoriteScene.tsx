@@ -32,7 +32,7 @@ export default function FavoriteScene() {
     return bulb.favoriteColors
       .map((id) => scenesMap.get(id) || customColorsMap.get(id))
       .filter((item): item is Scene | CustomColor => item !== undefined)
-  }, [bulb?.favoriteColors])
+  }, [bulb?.ip, bulb?.favoriteColors, bulb?.customColors])
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     if (over && active.id !== over.id) {

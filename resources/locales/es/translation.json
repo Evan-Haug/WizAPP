@@ -167,6 +167,8 @@
   "tray": {
     "show": "Mostrar",
     "quit": "Salir",
-    "toggle": "Alternar bombilla"
+    "toggle": "Alternar bombilla",
+    "notificationLight": "Luz de notificaciones Claude/Codex",
+    "testNotificationLight": "Probar luz de Claude"
   }
 }

@@ -75,6 +75,22 @@ export default function CustomScene({
     setIsCustomColorModalOpen(false)
   }
 
+  const isFilteringByName = nameFilter && nameFilter.length > 0
+
+  const filterByName = (color: CustomColor) =>
+    !isFilteringByName || color.name.toLowerCase().includes(nameFilter!.toLowerCase())
+
+  const customScenes = bulb?.customColors?.filter(filterByName) ?? []
+  const areScenesEmpty = customScenes.length === 0
+
+  useEffect(() => {
+    if (areScenesEmpty && showBtnButton) {
+      onFilter(false)
+    } else {
+      onFilter(true)
+    }
+  }, [areScenesEmpty, showBtnButton, onFilter])
+
   if (!bulb || !bulb.customColors || bulb.customColors.length === 0) {
     if (showBtnButton) {
       return (
@@ -92,22 +108,6 @@ export default function CustomScene({
 
     return null
   }
-
-  const isFilteringByName = nameFilter && nameFilter.length > 0
-
-  const filterByName = (color: CustomColor) =>
-    !isFilteringByName || color.name.toLowerCase().includes(nameFilter!.toLowerCase())
-
-  const customScenes = bulb.customColors.filter(filterByName)
-  const areScenesEmpty = customScenes.length === 0
-
-  useEffect(() => {
-    if (areScenesEmpty && showBtnButton) {
-      onFilter(false)
-    } else {
-      onFilter(true)
-    }
-  }, [areScenesEmpty, showBtnButton, onFilter])
 
   if (areScenesEmpty && showBtnButton) {
     return null

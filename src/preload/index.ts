@@ -1,32 +1,38 @@
 import { electronAPI } from '@electron-toolkit/preload'
 import { BulbState } from '@shared/types/bulbState'
+import { BulbsState } from '@shared/types/bulbsState'
 import { contextBridge, ipcRenderer } from 'electron'
 
 // Custom APIs for renderer
 const api = {
-  onUpdateBulb: (callback: (bulb: BulbState) => void) =>
-    ipcRenderer.on('on-update-bulb', (_, bulb: BulbState) => callback(bulb)),
+  onUpdateBulb: (callback: (bulb: BulbState | null) => void) =>
+    ipcRenderer.on('on-update-bulb', (_, bulb: BulbState | null) => callback(bulb)),
+  onUpdateBulbs: (callback: (bulbsState: BulbsState) => void) =>
+    ipcRenderer.on('on-update-bulbs', (_, bulbsState: BulbsState) => callback(bulbsState)),
   getBulbWhenReady: () => ipcRenderer.invoke('get-bulb'),
-  toggleBulb: () => ipcRenderer.send('toggle-bulb-state'),
-  setBrightness: (brightness: number) => ipcRenderer.send('set-brightness', brightness),
-  setBulbName: (name: string) => ipcRenderer.send('set-bulb-name', name),
+  getBulbsWhenReady: () => ipcRenderer.invoke('get-bulbs'),
+  selectBulb: (ip: string) => ipcRenderer.send('select-bulb', ip),
+  toggleBulb: (ip?: string) => ipcRenderer.send('toggle-bulb-state', ip),
+  setBrightness: (brightness: number, ip?: string) => ipcRenderer.send('set-brightness', brightness, ip),
+  setBulbName: (name: string, ip?: string) => ipcRenderer.send('set-bulb-name', name, ip),
   setIp: (ip: string) => ipcRenderer.send('set-ip', ip),
   visitAuthor: () => ipcRenderer.send('visit-author'),
-  setScene: (sceneId: number) => ipcRenderer.send('set-scene', sceneId),
-  toggleFavoriteColor: (colorId: number) => ipcRenderer.send('toggle-favorite-color', colorId),
-  addCustomColor: (colorName: string, colorHex: string) =>
-    ipcRenderer.send('add-custom-color', colorName, colorHex),
-  setCustomColor: (colorId: number) => ipcRenderer.send('set-custom-color', colorId),
-  editCustomColor: (colorId: number, colorName: string, colorHex: string) =>
-    ipcRenderer.send('edit-color', colorId, colorName, colorHex),
-  removeCustomColor: (colorId: number) => ipcRenderer.send('remove-color', colorId),
-  setFavoriteColorsOrder: (favoriteColors: number[]) =>
-    ipcRenderer.send('set-favorite-colors-order', favoriteColors),
+  setScene: (sceneId: number, ip?: string) => ipcRenderer.send('set-scene', sceneId, ip),
+  toggleFavoriteColor: (colorId: number, ip?: string) =>
+    ipcRenderer.send('toggle-favorite-color', colorId, ip),
+  addCustomColor: (colorName: string, colorHex: string, ip?: string) =>
+    ipcRenderer.send('add-custom-color', colorName, colorHex, ip),
+  setCustomColor: (colorId: number, ip?: string) => ipcRenderer.send('set-custom-color', colorId, ip),
+  editCustomColor: (colorId: number, colorName: string, colorHex: string, ip?: string) =>
+    ipcRenderer.send('edit-color', colorId, colorName, colorHex, ip),
+  removeCustomColor: (colorId: number, ip?: string) => ipcRenderer.send('remove-color', colorId, ip),
+  setFavoriteColorsOrder: (favoriteColors: number[], ip?: string) =>
+    ipcRenderer.send('set-favorite-colors-order', favoriteColors, ip),
   openAppFolder: () => ipcRenderer.send('open-app-folder'),
   getLanguage: () => ipcRenderer.invoke('get-language'),
   checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
   getVersion: () => ipcRenderer.invoke('get-version'),
-  deleteBulb: () => ipcRenderer.send('delete-bulb'),
+  deleteBulb: (ip?: string) => ipcRenderer.send('delete-bulb', ip),
   deleteProfile: () => ipcRenderer.send('delete-profile')
 }
 

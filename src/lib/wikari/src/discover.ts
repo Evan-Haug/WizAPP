@@ -31,14 +31,7 @@ export async function discover({
 		method: "getPilot",
 		params: {},
 	};
-
-	if (addr.split(".").includes("255")) {
-		client.once("listening", function () {
-			client.setBroadcast(true);
-		});
-	}
-
-	client.send(JSON.stringify(message), port, addr);
+	const isBroadcast = addr.split(".").includes("255");
 
 	const listener = (msg: Buffer, rinfo: dgram.RemoteInfo) => {
 		const response = JSON.parse(msg.toString());
@@ -49,10 +42,42 @@ export async function discover({
 	};
 
 	client.on("message", listener);
-	await sleep(waitMs);
-	client.off("message", listener);
 
-	client.close();
+	await new Promise<void>((resolve, reject) => {
+		const onError = (error: Error) => {
+			client.off("listening", onListening);
+			reject(error);
+		};
+
+		const onListening = () => {
+			client.off("error", onError);
+			if (isBroadcast) {
+				client.setBroadcast(true);
+			}
+			resolve();
+		};
+
+		client.once("error", onError);
+		client.once("listening", onListening);
+		client.bind();
+	});
+
+	try {
+		await new Promise<void>((resolve, reject) => {
+			client.send(JSON.stringify(message), port, addr, (error) => {
+				if (error) {
+					reject(error);
+					return;
+				}
+				resolve();
+			});
+		});
+
+		await sleep(waitMs);
+	} finally {
+		client.off("message", listener);
+		client.close();
+	}
 
 	return bulbs;
 }

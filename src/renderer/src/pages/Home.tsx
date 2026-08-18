@@ -6,31 +6,55 @@ import EditNameModal from '@renderer/components/modals/EditNameModal'
 import SearchBulbCard from '@renderer/components/SearchBulbCard'
 import Button from '@renderer/components/ui/Button'
 import { useBulbStore } from '@renderer/context/BulbStore'
-import { useBulbMenuItems } from '@renderer/hooks/useMenuItems'
 import { HomeModalState, ModalType } from '@renderer/types/modals'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCirclePlus } from 'react-icons/lu'
+import { LuCirclePlus, LuSquarePen, LuToggleLeft, LuTrash } from 'react-icons/lu'
 
 export default function Home() {
-  const { bulb, toggleBulb, deleteBulb } = useBulbStore()
+  const { bulb, bulbs, selectedBulbIp, selectBulb, toggleBulb, deleteBulb } = useBulbStore()
   const { t } = useTranslation()
   const [modals, setModals] = useState<HomeModalState>({
     edit: false,
     delete: false,
     ip: false
   })
+  const [modalBulbIp, setModalBulbIp] = useState<string | null>(null)
+
+  const modalBulb = bulbs.find((candidate) => candidate.ip === modalBulbIp) ?? bulb
 
   const toggleModal = (modal: ModalType) => {
     setModals((prev) => ({ ...prev, [modal]: !prev[modal] }))
   }
 
   const handleDeleteBulb = () => {
-    deleteBulb()
+    deleteBulb(modalBulb?.ip)
     toggleModal('delete')
   }
 
-  const menuItems = useBulbMenuItems(toggleBulb, toggleModal)
+  const openBulbModal = (modal: ModalType, ip: string) => {
+    setModalBulbIp(ip)
+    selectBulb(ip)
+    toggleModal(modal)
+  }
+
+  const getMenuItems = (ip: string) => [
+    {
+      label: t('home.toggle'),
+      icon: <LuToggleLeft size={20} />,
+      onClick: () => toggleBulb(ip)
+    },
+    {
+      label: t('home.edit.entry'),
+      icon: <LuSquarePen size={20} />,
+      onClick: () => openBulbModal('edit', ip)
+    },
+    {
+      label: t('home.delete.entry'),
+      icon: <LuTrash size={20} />,
+      onClick: () => openBulbModal('delete', ip)
+    }
+  ]
 
   return (
     <section className="py-8 px-8">
@@ -38,7 +62,19 @@ export default function Home() {
       <h2 className="text-sm lg:text-lg mt-2 text-neutral-400 font-medium">{t('home.subtitle')}</h2>
 
       <article className="mt-14 grid grid-cols-3 gap-8 w-fit">
-        {bulb ? <BulbCard bulb={bulb} menuItems={menuItems} /> : <SearchBulbCard />}
+        {bulbs.length > 0 ? (
+          bulbs.map((discoveredBulb) => (
+            <BulbCard
+              key={discoveredBulb.ip}
+              bulb={discoveredBulb}
+              isSelected={selectedBulbIp === discoveredBulb.ip}
+              menuItems={getMenuItems(discoveredBulb.ip)}
+              onSelect={() => selectBulb(discoveredBulb.ip)}
+            />
+          ))
+        ) : (
+          <SearchBulbCard />
+        )}
         <Button
           variant="secondary"
           onClick={() => toggleModal('ip')}
@@ -49,14 +85,14 @@ export default function Home() {
         </Button>
       </article>
 
-      {bulb && (
+      {modalBulb && (
         <>
           <EditNameModal isOpen={modals.edit} onClose={() => toggleModal('edit')} />
           <DeleteDialog
             isOpen={modals.delete}
             onClose={() => toggleModal('delete')}
             title={t('home.delete.title')}
-            description={`${t('home.delete.message')} "${bulb.name}"?`}
+            description={`${t('home.delete.message')} "${modalBulb.name}"?`}
             onConfirm={handleDeleteBulb}
           />
         </>

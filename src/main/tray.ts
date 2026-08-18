@@ -1,10 +1,16 @@
 import { ICON } from '@constants'
 import i18n from '@i18n'
 import BulbManager from '@main/bulbManager'
+import NotificationLight from '@main/notificationLight'
 import { BrowserWindow, Menu, Tray } from 'electron'
 import log from 'electron-log'
 
-const createTray = (mainWindow: BrowserWindow, app: Electron.App, bulbHelper: BulbManager) => {
+const createTray = (
+  mainWindow: BrowserWindow,
+  app: Electron.App,
+  bulbHelper: BulbManager,
+  notificationLight: NotificationLight
+) => {
   const tray = new Tray(ICON)
   const contextMenu = Menu.buildFromTemplate([
     {
@@ -21,6 +27,23 @@ const createTray = (mainWindow: BrowserWindow, app: Electron.App, bulbHelper: Bu
       click: () => {
         log.debug('Toggling bulb from tray...')
         bulbHelper.toggleBulb()
+      }
+    },
+    { type: 'separator' },
+    {
+      label: i18n.t('tray.notificationLight'),
+      type: 'checkbox',
+      checked: notificationLight.isEnabled(),
+      click: async (menuItem) => {
+        log.info('Toggling Claude/Codex notification light from tray...', menuItem.checked)
+        await notificationLight.setEnabled(menuItem.checked)
+      }
+    },
+    {
+      label: i18n.t('tray.testNotificationLight'),
+      click: async () => {
+        log.info('Testing Claude notification light from tray...')
+        await notificationLight.testClaudeLight()
       }
     },
     { type: 'separator' },

@@ -16,6 +16,8 @@ export default function EditNameModal({ isOpen, onClose }: EditNameModalProps) {
   const [error, setError] = useState<string | null>(null)
 
   const validateName = (name: string) => {
+    if (!bulb) return false
+
     if (name.length <= 0) {
       setError(t('errors.emptyName'))
       return false
@@ -45,8 +47,6 @@ export default function EditNameModal({ isOpen, onClose }: EditNameModalProps) {
 
     setBulbName(name)
 
-    window.api.setBulbName(name)
-
     onClose()
   }
 
@@ -68,7 +68,7 @@ export default function EditNameModal({ isOpen, onClose }: EditNameModalProps) {
           type="text"
           id="name"
           name="name"
-          defaultValue={bulb.name}
+          defaultValue={bulb?.name}
           onChange={resetError}
           placeholder='e.g. "Living room"'
           className={`w-full bg-secondary-700 text-white p-2 rounded-lg border border-neutral-600 focus:outline-none focus:border-primary focus:border-2  ${areErrors ? 'border-red-500' : 'border-neutral-600'}`}

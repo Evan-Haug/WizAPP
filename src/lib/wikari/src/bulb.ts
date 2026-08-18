@@ -80,6 +80,11 @@ export class Bulb {
 		this.macIdentifier = options.macIdentifier ?? getRandomMac();
 		if (options.responseTimeout) this.responseTimeout = options.responseTimeout;
 
+		if (Bulb.state == WikariState.CLOSED) {
+			Bulb.client = dgram.createSocket("udp4");
+			Bulb.setInstanceState(WikariState.IDLE);
+		}
+
 		if (Bulb.state == WikariState.IDLE) this.initClient();
 	}
 
@@ -460,6 +465,7 @@ export class Bulb {
 
 			timer = setTimeout(() => {
 				Bulb.client.off("message", messageListener);
+				Bulb.setInstanceState(WikariState.READY);
 				reject(
 					new WikariError(
 						WikariErrorCode.RequestTimedOut,
@@ -595,5 +601,7 @@ export class Bulb {
 		Bulb.stateEmitter.removeAllListeners();
 		Bulb.client.removeAllListeners();
 		Bulb.client.close();
+		Bulb.client = dgram.createSocket("udp4");
+		Bulb.setInstanceState(WikariState.IDLE);
 	}
 }
